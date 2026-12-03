@@ -68,6 +68,20 @@ class OrderBook:
 
         return order.order_id, fills
 
+    def add_market_order(self, trader_id, side, size):
+        """Trade immediately at whatever prices are on the board.
+        Any size that cannot be filled is thrown away (never rests).
+        Returns the list of Fills.
+        """
+        if not isinstance(size, int) or size <= 0:
+            raise ValueError("size must be a positive integer")
+
+        # a price so extreme that it always crosses the other side
+        price = 10**12 if side == Side.BUY else 1
+        order = Order(self._next_id, trader_id, side, price, size, self._tick())
+        self._next_id += 1
+        return self._match(order)
+
     def _match(self, order):
         """Trade the new order against the opposite side while prices cross."""
         fills = []
