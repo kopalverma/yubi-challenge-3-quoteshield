@@ -1,3 +1,5 @@
+import math
+
 import numpy as np
 
 from src.sim.order_book import Side
@@ -16,17 +18,35 @@ class Trader:
 
 
 class NoiseTrader(Trader):
-    """Random shopper with no special knowledge. Harmless."""
+    """Random shopper with no special knowledge, but not a fool:
+    - trades less often when the spread is wide
+    - leans towards whichever side looks cheaper"""
 
-    def __init__(self, trader_id, seed, trade_prob=0.5, max_size=3):
+    def __init__(self, trader_id, seed, trade_prob=0.5, max_size=3,
+                 comfy_spread=4, elasticity=4.0, side_scale=3.0):
         super().__init__(trader_id, seed)
         self.trade_prob = trade_prob
         self.max_size = max_size
+        self.comfy_spread = comfy_spread   # spread (ticks) they accept without fuss
+        self.elasticity = elasticity       # smaller = more price sensitive
+        self.side_scale = side_scale       # smaller = lean harder to the cheaper side
 
     def act(self, t, book, path):
-        if self.rng.random() >= self.trade_prob:
+        prob = self.trade_prob
+        spread = book.spread()
+        if spread is not None and spread > self.comfy_spread:
+            # wider spread than they like -> they trade less often
+            prob *= math.exp(-(spread - self.comfy_spread) / self.elasticity)
+        if self.rng.random() >= prob:
             return []
-        side = Side.BUY if self.rng.random() < 0.5 else Side.SELL
+
+        # a lower ask pulls buyers, a higher bid pulls sellers
+        p_buy = 0.5
+        bid, ask = book.best_bid(), book.best_ask()
+        if bid is not None and ask is not None:
+            ref = int(path[max(t - 1, 0)])     # the same delayed public price
+            p_buy = 1.0 / (1.0 + math.exp(-((ref - bid) - (ask - ref)) / self.side_scale))
+        side = Side.BUY if self.rng.random() < p_buy else Side.SELL
         size = int(self.rng.integers(1, self.max_size + 1))
         return [(side, size)]
 
