@@ -26,6 +26,7 @@ def run_backtest(market, strategy, lag=1):
     last_trade_price = None
     pnl_curve, inventory_curve = [], []
     n_fills, max_inv = 0, 0
+    prev_fills = ()
 
     for t in range(market.n_steps):
         for oid in quote_ids:
@@ -35,7 +36,7 @@ def run_backtest(market, strategy, lag=1):
         # delayed public price feed: the true price from `lag` steps ago
         reference = int(market.path[t - lag]) if t >= lag else market.start_price
 
-        obs = Observation(t, reference, last_trade_price, inventory, cash)
+        obs = Observation(t, reference, last_trade_price, inventory, cash, prev_fills)
         q = strategy.quote(obs)
 
         if q is not None and 0 < q.bid_price < q.ask_price \
@@ -46,16 +47,20 @@ def run_backtest(market, strategy, lag=1):
                 MAKER_ID, Side.SELL, q.ask_price, q.ask_size)
             quote_ids = [bid_id, ask_id]
 
+        my_fills = []
         for f in market.step(t):
             last_trade_price = f.price
             if f.buyer_id == MAKER_ID:
                 inventory += f.size
                 cash -= f.price * f.size
                 n_fills += 1
+                my_fills.append((f.size, f.price))
             if f.seller_id == MAKER_ID:
                 inventory -= f.size
                 cash += f.price * f.size
                 n_fills += 1
+                my_fills.append((-f.size, f.price))
+        prev_fills = tuple(my_fills)
 
         max_inv = max(max_inv, abs(inventory))
         # fair value is used here only to REPORT profit, never to decide
