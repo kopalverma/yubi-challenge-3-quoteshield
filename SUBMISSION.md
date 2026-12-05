@@ -4,7 +4,7 @@ Submission Header: Problem 3 - Adversarial Market-Making Agent (QuoteShield)
 Candidate Name: Kopal Verma
 Institution & Roll Identifier: Vellore Institute of Technology, Bhopal | 23BCE10222
 GitHub Repository Link: https://github.com/kopalverma/yubi-challenge-3-quoteshield
-Target Commit Hash: [FILL IN AFTER THE FINAL COMMIT]
+Target Commit Hash: 792ffda4411bd902b99e024e7f0ad7287704db95
 
 ## 1. Problem Definition
 
