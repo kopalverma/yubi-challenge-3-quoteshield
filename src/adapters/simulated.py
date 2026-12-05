@@ -15,6 +15,8 @@ class BacktestResult:
     n_fills: int
     pnl_curve: list = field(default_factory=list)
     inventory_curve: list = field(default_factory=list)
+    # for reports only: (step, signed_size, price, who traded with us)
+    fill_log: list = field(default_factory=list)
 
 
 class SimulatedVenue(Venue):
@@ -32,6 +34,7 @@ class SimulatedVenue(Venue):
         self._n_fills = 0
         self._max_inv = 0
         self.pnl_curve, self.inventory_curve = [], []
+        self.fill_log = []
 
     def is_open(self):
         return self.t < self.market.n_steps
@@ -70,11 +73,13 @@ class SimulatedVenue(Venue):
                 self.cash -= f.price * f.size
                 self._n_fills += 1
                 my_fills.append((f.size, f.price))
+                self.fill_log.append((self.t, f.size, f.price, f.seller_id))
             if f.seller_id == MAKER_ID:
                 self.inventory -= f.size
                 self.cash += f.price * f.size
                 self._n_fills += 1
                 my_fills.append((-f.size, f.price))
+                self.fill_log.append((self.t, -f.size, f.price, f.buyer_id))
         self._prev_fills = tuple(my_fills)
         self._max_inv = max(self._max_inv, abs(self.inventory))
         # fair value is used here only to REPORT profit, never to decide
@@ -84,4 +89,4 @@ class SimulatedVenue(Venue):
 
     def result(self) -> BacktestResult:
         return BacktestResult(self.pnl_curve[-1], self._max_inv, self._n_fills,
-                              self.pnl_curve, self.inventory_curve)
+                              self.pnl_curve, self.inventory_curve, self.fill_log)

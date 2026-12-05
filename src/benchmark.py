@@ -1,5 +1,6 @@
 import statistics as st
 
+from src.analysis import markouts, merge
 from src.core.backtest import run_backtest
 from src.core.factory import build_agent
 from src.core.shield import QuoteShield
@@ -48,3 +49,14 @@ def run_comparison(seeds, steps=STEPS):
         for label, n_inf, n_tox in CONDITIONS:
             rows.append((name, label, evaluate(make, seeds, n_inf, n_tox, steps)))
     return rows
+
+
+
+def collect_markouts(make_robot, seeds, n_informed=2, n_toxic=1, steps=STEPS):
+    """Adverse-selection markouts for one robot, added up over many markets."""
+    many = []
+    for s in seeds:
+        market = make_market(s, n_informed, n_toxic, steps)
+        result = run_backtest(market, make_robot())
+        many.append(markouts(result.fill_log, market.path))
+    return merge(many)
