@@ -17,6 +17,8 @@ class BacktestResult:
     inventory_curve: list = field(default_factory=list)
     # for reports only: (step, signed_size, price, who traded with us)
     fill_log: list = field(default_factory=list)
+    # for reports only: steps where the robot chose to show no quotes at all
+    quiet_steps: list = field(default_factory=list)
 
 
 class SimulatedVenue(Venue):
@@ -35,6 +37,7 @@ class SimulatedVenue(Venue):
         self._max_inv = 0
         self.pnl_curve, self.inventory_curve = [], []
         self.fill_log = []
+        self.quiet_steps = []
 
     def is_open(self):
         return self.t < self.market.n_steps
@@ -52,6 +55,7 @@ class SimulatedVenue(Venue):
             book.cancel(oid)
         self._quote_ids = []
         if q is None:
+            self.quiet_steps.append(self.t)
             return
         has_bid = q.bid_size > 0 and q.bid_price > 0
         has_ask = q.ask_size > 0 and q.ask_price > 0
@@ -89,4 +93,5 @@ class SimulatedVenue(Venue):
 
     def result(self) -> BacktestResult:
         return BacktestResult(self.pnl_curve[-1], self._max_inv, self._n_fills,
-                              self.pnl_curve, self.inventory_curve, self.fill_log)
+                              self.pnl_curve, self.inventory_curve, self.fill_log,
+                              self.quiet_steps)
