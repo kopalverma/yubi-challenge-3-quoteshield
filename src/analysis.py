@@ -74,3 +74,16 @@ def _print_row(name, row, horizons):
     cells = "".join(f"{row[f'm{h}'] / units:>10.2f}" for h in horizons)
     drift = (row[f"m{horizons[-1]}"] - row["m0"]) / units
     print(f"{name:<20}{row['units']:>8}{cells}{drift:>10.2f}")
+
+
+
+def max_drawdown(curve):
+    """Deepest fall from the best profit seen so far (start counts as 0).
+
+    [0, 5, 3, 8, 2] -> 6  (from the peak of 8 down to 2)
+    """
+    peak, worst = 0, 0
+    for value in curve:
+        peak = max(peak, value)
+        worst = max(worst, peak - value)
+    return worst

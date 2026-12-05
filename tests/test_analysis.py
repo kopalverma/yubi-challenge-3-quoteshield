@@ -58,3 +58,16 @@ def test_final_robot_trades_much_less_with_toxic_flow_than_baseline():
 def test_main_prints_the_adverse_selection_report(capsys):
     main(["--quick"])
     assert "ADVERSE SELECTION REPORT" in capsys.readouterr().out
+
+
+
+def test_max_drawdown_is_the_deepest_fall_from_a_peak():
+    from src.analysis import max_drawdown
+    assert max_drawdown([0, 5, 3, 8, 2]) == 6
+    assert max_drawdown([1, 2, 3]) == 0                  # only going up
+    assert max_drawdown([]) == 0
+
+
+def test_drawdown_counts_a_loss_from_the_starting_zero():
+    from src.analysis import max_drawdown
+    assert max_drawdown([-4, -9, -2]) == 9

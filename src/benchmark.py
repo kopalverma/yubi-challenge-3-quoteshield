@@ -1,6 +1,6 @@
 import statistics as st
 
-from src.analysis import markouts, merge
+from src.analysis import markouts, max_drawdown, merge
 from src.core.backtest import run_backtest
 from src.core.factory import build_agent
 from src.core.shield import QuoteShield
@@ -34,12 +34,15 @@ def evaluate(make_robot, seeds, n_informed, n_toxic, steps=STEPS):
     results = [run_backtest(make_market(s, n_informed, n_toxic, steps), make_robot())
                for s in seeds]
     pnl = [r.final_pnl for r in results]
+    dips = [max_drawdown(r.pnl_curve) for r in results]
     return {
         "markets": len(pnl),
         "avg_profit": st.mean(pnl),
         "std_profit": st.stdev(pnl) if len(pnl) > 1 else 0.0,
         "worst": min(pnl),
         "max_stock": max(r.max_abs_inventory for r in results),
+        "avg_dip": st.mean(dips),
+        "worst_dip": max(dips),
     }
 
 
@@ -49,7 +52,6 @@ def run_comparison(seeds, steps=STEPS):
         for label, n_inf, n_tox in CONDITIONS:
             rows.append((name, label, evaluate(make, seeds, n_inf, n_tox, steps)))
     return rows
-
 
 
 def collect_markouts(make_robot, seeds, n_informed=2, n_toxic=1, steps=STEPS):
