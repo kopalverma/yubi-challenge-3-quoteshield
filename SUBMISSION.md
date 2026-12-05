@@ -38,7 +38,7 @@ Single-threaded loop. Edge cases: empty book, partial fills, double cancel, stra
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
-Environment: Windows 11, Python 3.13.0rc2, numpy 2.5.5, 16 cores, one thread (Docker pins Python 3.12.7). Simulated markets, seeds 100 to 129, never used for tuning, 2,000 steps each.
+Environment: Windows 11, Python 3.13.0rc2, numpy 2.5.5, 16 cores, one thread (Docker pins Python 3.13.0). Simulated markets, seeds 100 to 129, never used for tuning, 2,000 steps each.
 
 Attacked, baseline against final: average profit 14,157 against 15,477, worst market 560 against 13,969, average deepest dip 6,329 against 359, largest stock 275 against 32. Calm: 18,075 against 17,847.
 

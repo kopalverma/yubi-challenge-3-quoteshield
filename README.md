@@ -14,7 +14,7 @@ docker build -t quoteshield . && docker run --rm quoteshield
 
 Windows PowerShell 5 does not support `&&`. Run the two commands on separate lines.
 
-Without Docker, using Python 3.12:
+Without Docker, using Python 3.13:
 
 ```
 pip install -r requirements.txt
